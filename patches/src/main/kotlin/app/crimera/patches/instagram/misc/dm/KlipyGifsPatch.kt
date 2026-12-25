@@ -23,19 +23,9 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val KLIPY_DESCRIPTOR = "$PATCHES_DESCRIPTOR/dm/KlipyGif;"
-private const val OVERRIDE_INJECTION =
-    "invoke-static {p1, p2, p3}, $KLIPY_DESCRIPTOR->overrideResults(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V"
-
 /**
- * The provider that asks Giphy directly: its request builder is the only place holding the Giphy
- * host.
- */
-private object GiphyDirectProviderFingerprint : Fingerprint(
-    filters = listOf(string("api.giphy.com")),
-)
-
-/**
- * The provider that asks Instagram's backend for Giphy results. The DM GIF tab uses this one.
+ * The provider that asks Instagram's backend for Giphy results. The DM GIF tab uses this one, and
+ * its constructor only names types Instagram does not obfuscate.
  */
 private object GiphyMetaProviderFingerprint : Fingerprint(
     name = "<init>",
@@ -75,33 +65,86 @@ private object TrayActionDispatcherFingerprint : Fingerprint(
 )
 
 /**
- * The provider's response mapper. Every provider exposes the same one: the response, the source
- * enum, the query, and a list of Giphy items.
+ * The provider's response mapper: the response, the source enum, the query, and a list of Giphy
+ * items. Its signature is read from the provider instead of being written down here, so every
+ * build's obfuscated names work.
  */
-private fun giphyResponseMapper(fingerprint: Fingerprint): MutableMethod {
-    val classDef = fingerprint.classDef
+private fun giphyResponseMapper(): MutableMethod {
+    val classDef = GiphyMetaProviderFingerprint.classDef
     return classDef.methods.firstOrNull { method ->
-        method.parameterTypes.size == 3 &&
+        method.implementation != null &&
             method.returnType == "Ljava/util/List;" &&
-            method.parameterTypes[2] == "Ljava/lang/String;"
+            method.parameterTypes.size >= 3 &&
+            method.parameterTypes.last() == "Ljava/lang/String;"
     } ?: throw PatchException("Expected a Giphy response mapper in ${classDef.type}")
 }
+
+/**
+ * Hooks every provider that maps Giphy responses: the one the DM GIF tab uses and, when the build
+ * also asks Giphy directly, that one too. Both share the mapper's signature.
+ */
+private fun hookGifProviders() {
+    val mapper = giphyResponseMapper()
+    val queryIndex = mapper.parameterTypes.size
+
+    // The mapper answers to (response, source, query), whatever the build calls its types.
+    val injection =
+        "invoke-static {p1, p2, p$queryIndex}, " +
+            "$KLIPY_DESCRIPTOR->overrideResults(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V"
+
+    var hooked = 0
+    val providers = Fingerprint(
+        name = mapper.name,
+        parameters = mapper.parameterTypes.map { it.toString() },
+        returnType = mapper.returnType.toString(),
+    )
+    for (match in providers.matchAll()) {
+        val method = match.method
+        if (method.implementation == null) continue
+        method.addInstruction(0, injection)
+        hooked++
+    }
+
+    if (hooked == 0) {
+        mapper.addInstruction(0, injection)
+    }
+}
+
+/**
+ * The same dispatcher without the two view calls: builds differ in how the method reaches the view.
+ */
+private val TrayActionDispatcherFallback = Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/view/View;",
+        "Lcom/instagram/common/session/UserSession;",
+        "Ljava/util/List;",
+        "Z",
+    ),
+)
 
 /**
  * Lets a tapped Klipy GIF leave the tray by the paste path instead of the Giphy id broadcast.
  */
 private fun interceptTraySend() {
-    val method = TrayActionDispatcherFingerprint.method
-    method.addInstructions(
-        0,
-        """
-        invoke-static {p3}, $KLIPY_DESCRIPTOR->interceptTraySend(Ljava/lang/Object;)Z
-        move-result v0
-        if-eqz v0, :original
-        return-void
-        """.trimIndent(),
-        ExternalLabel("original", method.getInstruction(0)),
-    )
+    val dispatchers = runCatching { listOf(TrayActionDispatcherFingerprint.method) }
+        .getOrElse {
+            TrayActionDispatcherFallback.matchAll()
+                .mapNotNull { match -> match.method.takeIf { it.implementation != null } }
+        }
+    for (method in dispatchers) {
+        method.addInstructions(
+            0,
+            """
+            invoke-static {p3}, $KLIPY_DESCRIPTOR->interceptTraySend(Ljava/lang/Object;)Z
+            move-result v0
+            if-eqz v0, :original
+            return-void
+            """.trimIndent(),
+            ExternalLabel("original", method.getInstruction(0)),
+        )
+    }
 }
 
 /**
@@ -130,11 +173,12 @@ val klipyGifsPatch = patch(
     compatibleWith(COMPATIBILITY_INSTAGRAM)
 
     execute {
-        giphyResponseMapper(GiphyDirectProviderFingerprint).addInstruction(0, OVERRIDE_INJECTION)
-        giphyResponseMapper(GiphyMetaProviderFingerprint).addInstruction(0, OVERRIDE_INJECTION)
+        hookGifProviders()
 
-        interceptTraySend()
-        rememberPasteListener()
+        // The send hooks ride on classes whose shape varies between Instagram builds. A miss there
+        // leaves the search working and the send untouched, so it must not fail the patch.
+        runCatching { interceptTraySend() }
+        runCatching { rememberPasteListener() }
 
         enableSettings("klipyGifs")
     }
