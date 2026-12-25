@@ -14,15 +14,21 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
-import app.morphe.patcher.methodCall
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val KLIPY_DESCRIPTOR = "$PATCHES_DESCRIPTOR/dm/KlipyGif;"
+
 /**
  * The provider that asks Instagram's backend for Giphy results. The DM GIF tab uses this one, and
  * its constructor only names types Instagram does not obfuscate.
@@ -35,6 +41,14 @@ private object GiphyMetaProviderFingerprint : Fingerprint(
         "Ljava/util/List;",
     ),
     returnType = "V",
+)
+
+/**
+ * The class that builds the request against api.giphy.com. Some builds keep the response mapper
+ * there too, some do not, so it only widens the search for the parser classes.
+ */
+private object GiphyHostFingerprint : Fingerprint(
+    filters = listOf(string("api.giphy.com")),
 )
 
 /**
@@ -65,52 +79,6 @@ private object TrayActionDispatcherFingerprint : Fingerprint(
 )
 
 /**
- * The provider's response mapper: the response, the source enum, the query, and a list of Giphy
- * items. Its signature is read from the provider instead of being written down here, so every
- * build's obfuscated names work.
- */
-private fun giphyResponseMapper(): MutableMethod {
-    val classDef = GiphyMetaProviderFingerprint.classDef
-    return classDef.methods.firstOrNull { method ->
-        method.implementation != null &&
-            method.returnType == "Ljava/util/List;" &&
-            method.parameterTypes.size >= 3 &&
-            method.parameterTypes.last() == "Ljava/lang/String;"
-    } ?: throw PatchException("Expected a Giphy response mapper in ${classDef.type}")
-}
-
-/**
- * Hooks every provider that maps Giphy responses: the one the DM GIF tab uses and, when the build
- * also asks Giphy directly, that one too. Both share the mapper's signature.
- */
-private fun hookGifProviders() {
-    val mapper = giphyResponseMapper()
-    val queryIndex = mapper.parameterTypes.size
-
-    // The mapper answers to (response, source, query), whatever the build calls its types.
-    val injection =
-        "invoke-static {p1, p2, p$queryIndex}, " +
-            "$KLIPY_DESCRIPTOR->overrideResults(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V"
-
-    var hooked = 0
-    val providers = Fingerprint(
-        name = mapper.name,
-        parameters = mapper.parameterTypes.map { it.toString() },
-        returnType = mapper.returnType.toString(),
-    )
-    for (match in providers.matchAll()) {
-        val method = match.method
-        if (method.implementation == null) continue
-        method.addInstruction(0, injection)
-        hooked++
-    }
-
-    if (hooked == 0) {
-        mapper.addInstruction(0, injection)
-    }
-}
-
-/**
  * The same dispatcher without the two view calls: builds differ in how the method reaches the view.
  */
 private val TrayActionDispatcherFallback = Fingerprint(
@@ -123,6 +91,160 @@ private val TrayActionDispatcherFallback = Fingerprint(
         "Z",
     ),
 )
+
+/** The provider's response mapper: the response, the source enum, the query, and Giphy items. */
+private fun giphyResponseMapper(): MutableMethod {
+    val classDef = GiphyMetaProviderFingerprint.classDef
+    return classDef.methods.firstOrNull { method ->
+        method.implementation != null &&
+            method.returnType == "Ljava/util/List;" &&
+            method.parameterTypes.size >= 3 &&
+            method.parameterTypes.last() == "Ljava/lang/String;"
+    } ?: throw PatchException("Expected a Giphy response mapper in ${classDef.type}")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Class names the extension needs. Every one of them is obfuscated differently between Instagram
+// builds, so they are read out of the app here and handed over as one string.
+// ---------------------------------------------------------------------------------------------
+
+private fun Method.references(): List<Any> =
+    implementation?.instructions?.mapNotNull { (it as? ReferenceInstruction)?.reference } ?: emptyList()
+
+private fun classDefOrNull(type: String) = runCatching { classDefBy(type) }.getOrNull()
+
+/** The Giphy response parser method, declared by the parser itself or one of its superclasses. */
+private fun parseFromJsonMethod(type: String): Method? {
+    var current: String? = type
+    repeat(6) {
+        val classDef = classDefOrNull(current ?: return null) ?: return null
+        classDef.methods.firstOrNull { method ->
+            method.name == "parseFromJsonParser" && method.parameterTypes.size == 1
+        }?.let { return it }
+        current = classDef.superclass
+    }
+    return null
+}
+
+private fun isParserType(type: String) = parseFromJsonMethod(type) != null
+
+/** Classes worth scanning for the parser singleton: the provider and what it calls. */
+private fun parserSearchScope(): List<String> {
+    val types = LinkedHashSet<String>()
+    // The class that asks api.giphy.com hands Instagram's Giphy-format parser to its request.
+    runCatching { types += GiphyHostFingerprint.classDef.type }
+    val provider = GiphyMetaProviderFingerprint.classDef
+    types += provider.type
+    for (method in provider.methods) {
+        for (ref in method.references()) {
+            if (ref is MethodReference && ref.definingClass != provider.type) types += ref.definingClass
+        }
+    }
+    return types.toList()
+}
+
+/** The static field holding the Giphy response parser singleton, as class to field name. */
+private fun parserSingleton(): Pair<String, String>? {
+    for (type in parserSearchScope()) {
+        val classDef = classDefOrNull(type) ?: continue
+        for (method in classDef.methods) {
+            for (ref in method.references()) {
+                if (ref !is FieldReference) continue
+                if (!isParserType(ref.type)) continue
+                return ref.definingClass to ref.name
+            }
+        }
+    }
+    return null
+}
+
+/** A static method that turns a JSON string into the reader the parser expects. */
+private fun readerFactory(readerType: String): Pair<String, String>? {
+    val matches = runCatching {
+        Fingerprint(returnType = readerType, parameters = listOf("Ljava/lang/String;")).matchAll()
+    }.getOrNull()?.filter { it.method.implementation != null } ?: return null
+
+    val advancing = matches.firstOrNull { match ->
+        match.method.references().any { it is MethodReference && it.name == "A0x" }
+    }
+    val chosen = advancing ?: matches.firstOrNull() ?: return null
+    return chosen.method.definingClass to chosen.method.name
+}
+
+/** The two wrapper classes the paste path builds around an InputContentInfo. */
+private fun pasteClasses(): Pair<String, String>? {
+    val listener = ComposerPasteListenerFingerprint.classDef
+    val contentMethod = listener.methods.firstOrNull { method ->
+        method.parameterTypes.size == 1 && method.returnType == "Z"
+    } ?: return null
+    val wrapper = contentMethod.parameterTypes.first().toString()
+
+    val decodeTask = contentMethod.references()
+        .filterIsInstance<MethodReference>()
+        .map { it.definingClass }
+        .mapNotNull { classDefOrNull(it) }
+        .firstOrNull { classDef -> classDef.fields.any { it.type == wrapper } }
+        ?: return null
+
+    for (method in decodeTask.methods) {
+        for (ref in method.references()) {
+            if (ref !is FieldReference) continue
+            if (ref.type != "Landroid/view/inputmethod/InputContentInfo;") continue
+            return ref.definingClass to wrapper
+        }
+    }
+    return null
+}
+
+private fun buildConfig(): String {
+    val parser = parserSingleton()
+    val readerType = parser?.let { parseFromJsonMethod(it.first)?.parameterTypes?.first()?.toString() }
+    val reader = readerType?.let { readerFactory(it) }
+    val paste = pasteClasses()
+
+    val parts = listOf(
+        reader?.first, reader?.second,
+        parser?.first, parser?.second,
+        paste?.first, paste?.second,
+    )
+    return parts.joinToString("|") { it ?: "" }
+}
+
+/**
+ * Hooks every provider that maps Giphy responses: the one the DM GIF tab uses and, when the build
+ * also asks Giphy directly, that one too. Both share the mapper's signature.
+ */
+private fun hookGifProviders() {
+    val mapper = giphyResponseMapper()
+    val queryIndex = mapper.parameterTypes.size
+    val config = buildConfig()
+
+    // The mapper answers to (response, source, query), whatever the build calls its types.
+    val injection = buildString {
+        append("const-string v0, \"").append(config).append("\"\n")
+        append("invoke-static {v0}, ").append(KLIPY_DESCRIPTOR)
+            .append("->configure(Ljava/lang/String;)V\n")
+        append("invoke-static {p1, p2, p$queryIndex}, ").append(KLIPY_DESCRIPTOR)
+            .append("->overrideResults(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V")
+    }
+
+    var hooked = 0
+    val providers = Fingerprint(
+        name = mapper.name,
+        parameters = mapper.parameterTypes.map { it.toString() },
+        returnType = mapper.returnType.toString(),
+    )
+    for (match in providers.matchAll()) {
+        val method = match.method
+        if (method.implementation == null) continue
+        method.addInstructions(0, injection)
+        hooked++
+    }
+
+    if (hooked == 0) {
+        mapper.addInstructions(0, injection)
+    }
+}
 
 /**
  * Lets a tapped Klipy GIF leave the tray by the paste path instead of the Giphy id broadcast.

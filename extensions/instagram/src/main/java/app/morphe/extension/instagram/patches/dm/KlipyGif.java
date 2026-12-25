@@ -38,15 +38,18 @@ import app.morphe.extension.shared.Utils;
 /**
  * Searches Klipy instead of Giphy for the GIF picker, and sends what was picked.
  *
- * Search: Instagram asks its own backend for GIFs and parses the answer into Giphy models. Both Giphy
- * providers build those models with the parser of Instagram's Giphy response shape, so this hook
- * searches Klipy, writes the results in that Giphy shape and lets Instagram parse them as if Giphy
- * had answered. Any failure leaves the original results in place.
+ * Search: Instagram asks its own backend for GIFs and parses the answer into Giphy models. The
+ * provider's response mapper is hooked, so this searches Klipy, writes the results in the Giphy
+ * response shape and lets Instagram parse them with its own parser, exactly as if Giphy had
+ * answered. Any failure leaves the original results in place.
  *
  * Send: Instagram sends a picked GIF by its Giphy id and lets its server fetch the media, which no
  * Klipy id can satisfy. Instead the picked GIF's bytes are downloaded and handed to the composer's
  * paste path as if the keyboard had committed them, which uploads them as animated media (the route
  * the "Send keyboard GIFs" patch uses).
+ *
+ * Names Instagram obfuscates change between builds, so the patch hands them over through
+ * {@link #configure(String)} instead of writing them down here.
  */
 @SuppressWarnings("unused")
 public final class KlipyGif {
@@ -69,6 +72,14 @@ public final class KlipyGif {
     /** The composer's listener for keyboard content, remembered when a chat opens. */
     private static volatile Object pasteListener;
 
+    // Names from the build being patched, set through configure().
+    private static volatile String readerFactoryClass;
+    private static volatile String readerFactoryMethod;
+    private static volatile String parserClassName;
+    private static volatile String parserInstanceField;
+    private static volatile String pasteWrapperClass;
+    private static volatile String pasteContentClass;
+
     /** Giphy image variants Instagram's parser reads, filled from one Klipy tier each. */
     private static final String[] VARIANTS = {
             "fixed_height", "downsampled", "fixed_height_downsampled", "downsized",
@@ -76,6 +87,38 @@ public final class KlipyGif {
     };
 
     private KlipyGif() {
+    }
+
+    /**
+     * Injection point, at every provider response mapper. Carries the class names that differ
+     * between Instagram builds.
+     *
+     * @param config Semicolon separated class names, see the patch that builds this string.
+     */
+    public static void configure(String config) {
+        if (config == null) return;
+        String[] parts = config.split("\\|", -1);
+        if (parts.length < 6) return;
+        readerFactoryClass = binaryName(parts[0]);
+        readerFactoryMethod = emptyToNull(parts[1]);
+        parserClassName = binaryName(parts[2]);
+        parserInstanceField = emptyToNull(parts[3]);
+        pasteContentClass = binaryName(parts[4]);
+        pasteWrapperClass = binaryName(parts[5]);
+    }
+
+    /** A dex type descriptor (LX/0abc;) as the name Class.forName wants (X.0abc). */
+    private static String binaryName(String descriptor) {
+        if (descriptor == null || descriptor.isEmpty()) return null;
+        String name = descriptor;
+        if (name.startsWith("L") && name.endsWith(";")) {
+            name = name.substring(1, name.length() - 1);
+        }
+        return name.replace('/', '.');
+    }
+
+    private static String emptyToNull(String value) {
+        return value == null || value.isEmpty() ? null : value;
     }
 
     /**
@@ -264,16 +307,39 @@ public final class KlipyGif {
 
     /** Runs Instagram's own Giphy response parser over the synthetic response. */
     private static List<Object> parseGiphy(String json) throws Exception {
-        Class<?> readerClass = Class.forName("X.07QP");
-        Object reader = Class.forName("X.02cx")
-                .getMethod("A00", String.class)
+        String factoryClass = readerFactoryClass;
+        String factoryMethod = readerFactoryMethod;
+        String parserClass = parserClassName;
+        String parserField = parserInstanceField;
+        if (factoryClass == null || factoryMethod == null || parserClass == null || parserField == null) {
+            throw new IOException("The Klipy patch did not learn this build's parser classes");
+        }
+
+        Object reader = Class.forName(factoryClass)
+                .getMethod(factoryMethod, String.class)
                 .invoke(null, json);
-        Class<?> parserClass = Class.forName("X.0sQE");
-        Object parser = parserClass.getField("A00").get(null);
-        Object parsed = parserClass.getMethod("parseFromJsonParser", readerClass)
-                .invoke(parser, reader);
-        Object items = parsed.getClass().getField("A01").get(parsed);
-        List<?> list = (List<?>) items;
+
+        Class<?> parser = Class.forName(parserClass);
+        Object instance = parser.getField(parserField).get(null);
+        Object parsed = null;
+        for (Method method : parser.getMethods()) {
+            if (!method.getName().equals("parseFromJsonParser")) continue;
+            if (method.getParameterCount() != 1) continue;
+            if (!method.getParameterTypes()[0].isInstance(reader)) continue;
+            parsed = method.invoke(instance, reader);
+            break;
+        }
+        if (parsed == null) throw new IOException("No Giphy response parser method");
+
+        List<?> list = null;
+        for (Field field : parsed.getClass().getFields()) {
+            if (!List.class.isAssignableFrom(field.getType())) continue;
+            Object value = field.get(parsed);
+            if (value instanceof List) {
+                list = (List<?>) value;
+                break;
+            }
+        }
         if (list == null) throw new IOException("Instagram parsed no Klipy items");
         return new ArrayList<>(list);
     }
@@ -282,32 +348,64 @@ public final class KlipyGif {
     private static void apply(Object response, List<Object> items) throws Exception {
         Class<?> type = response.getClass();
 
-        Field boxField = boxField(type);
+        // The Meta response holds a nested model of per-source lists; the direct one a single list.
+        Field boxField = null;
+        for (Field field : type.getFields()) {
+            if (field.getType().isPrimitive() || field.getType() == String.class) continue;
+            if (List.class.isAssignableFrom(field.getType())) continue;
+            if (!hasListField(field.getType())) continue;
+            boxField = field;
+            break;
+        }
+
         if (boxField != null) {
             Object box = boxField.get(response);
+            Class<?> boxType = boxField.getType();
             if (box == null) {
-                java.lang.reflect.Constructor<?> constructor = boxField.getType().getDeclaredConstructor();
+                java.lang.reflect.Constructor<?> constructor = boxType.getDeclaredConstructor();
                 constructor.setAccessible(true);
                 box = constructor.newInstance();
                 boxField.set(response, box);
             }
-            box.getClass().getField("A04").set(box, items);
+            Field target = gifListField(box, boxType);
+            if (target == null) throw new IOException("No GIF list in the provider response");
+            target.set(box, items);
             return;
         }
 
-        Field listField = type.getField("A01");
-        listField.set(response, items);
+        for (Field field : type.getFields()) {
+            if (List.class.isAssignableFrom(field.getType())) {
+                field.set(response, items);
+                return;
+            }
+        }
+        throw new IOException("No list in the provider response");
     }
 
-    /** The Meta response holds a nested model of per-source lists; its field is not a List. */
-    private static Field boxField(Class<?> type) {
-        try {
-            Field field = type.getField("A02");
-            if (!List.class.isAssignableFrom(field.getType())) return field;
-        } catch (Throwable ignored) {
-            // Not the Meta response.
+    /**
+     * The list field a GIF source is read from. Instagram fills every list, so the one that carried
+     * the Giphy items is the GIF list; when Giphy returned nothing the first list is used.
+     */
+    /**
+     * The list field a GIF source is read from. Instagram fills every list, so the one that carried
+     * the Giphy items is the GIF list; when Giphy returned nothing the first list is used.
+     */
+    private static boolean hasListField(Class<?> type) {
+        for (Field field : type.getFields()) {
+            if (List.class.isAssignableFrom(field.getType())) return true;
         }
-        return null;
+        return false;
+    }
+
+    private static Field gifListField(Object box, Class<?> boxType) throws Exception {
+        Field first = null;
+        for (Field field : boxType.getFields()) {
+            if (!List.class.isAssignableFrom(field.getType())) continue;
+            if (first == null) first = field;
+            Object value = field.get(box);
+            if (value instanceof List && !((List<?>) value).isEmpty()) return field;
+        }
+        return first;
     }
 
     /**
@@ -345,25 +443,52 @@ public final class KlipyGif {
     /**
      * The GIF url of a tapped Klipy GIF, or null for every other tray action.
      *
-     * The action wraps an event, which wraps the tapped item, which holds the GIF to send.
+     * The action carries the GIF Instagram would send by its Giphy id; that id is one this session
+     * served, so it is looked up rather than read from a field whose name differs per build.
      */
     private static String klipyUrlOf(Object actions) {
-        if (!(actions instanceof Iterable)) return null;
-        for (Object action : (Iterable<?>) actions) {
-            try {
-                Object event = field(action, "A01");
-                Object wrapper = field(event, "A00");
-                Object item = field(wrapper, "A01");
-                Object send = field(item, "A01");
-                Object id = field(send, "A06");
-                if (!(id instanceof String)) continue;
+        return findInGif(actions, 0);
+    }
+
+    private static String findInGif(Object value, int depth) {
+        if (value == null || depth > 4) return null;
+        Class<?> type = value.getClass();
+        String name = type.getName();
+
+        if (name.endsWith("DirectAnimatedMedia")) {
+            for (Field field : type.getFields()) {
+                if (field.getType() != String.class) continue;
+                Object raw = null;
+                try {
+                    raw = field.get(value);
+                } catch (Throwable ignored) {
+                    continue;
+                }
+                if (!(raw instanceof String)) continue;
                 String url;
                 synchronized (SERVED) {
-                    url = SERVED.get(id);
+                    url = SERVED.get(raw);
                 }
                 if (url != null) return url;
+            }
+        }
+
+        if (value instanceof Iterable) {
+            for (Object entry : (Iterable<?>) value) {
+                String hit = findInGif(entry, depth + 1);
+                if (hit != null) return hit;
+            }
+            return null;
+        }
+        if (!name.startsWith("com.instagram")) return null;
+
+        for (Field field : type.getFields()) {
+            if (field.getType().isPrimitive()) continue;
+            try {
+                String hit = findInGif(field.get(value), depth + 1);
+                if (hit != null) return hit;
             } catch (Throwable ignored) {
-                // Not a GIF action.
+                // Field not readable, keep looking.
             }
         }
         return null;
@@ -404,12 +529,19 @@ public final class KlipyGif {
 
     /** Builds Instagram's content objects around the file and runs the paste listener. */
     private static void commit(Object listener, Uri uri) throws Exception {
+        String contentClass = pasteContentClass;
+        String wrapperClass = pasteWrapperClass;
+        if (contentClass == null || wrapperClass == null) {
+            Logger.printInfo(() -> "The Klipy patch did not learn this build's paste classes");
+            return;
+        }
+
         InputContentInfo info = new InputContentInfo(
                 uri, new ClipDescription("gif", new String[]{"image/gif"}), null);
-        Object content = allocate("X.00Zs");
-        content.getClass().getField("A00").set(content, info);
-        Object wrapper = allocate("X.00Zu");
-        wrapper.getClass().getField("A00").set(wrapper, content);
+        Object content = allocate(contentClass);
+        setSingleField(content, info);
+        Object wrapper = allocate(wrapperClass);
+        setSingleField(wrapper, content);
 
         for (Method method : listener.getClass().getMethods()) {
             if (method.getParameterCount() != 1) continue;
@@ -419,6 +551,17 @@ public final class KlipyGif {
             return;
         }
         Logger.printInfo(() -> "The composer's paste listener has no content method");
+    }
+
+    /** Both wrapper classes hold one field; its name is obfuscated per build. */
+    private static void setSingleField(Object target, Object value) throws Exception {
+        for (Field field : target.getClass().getFields()) {
+            if (field.getType().isInstance(value)) {
+                field.set(target, value);
+                return;
+            }
+        }
+        throw new IOException("No field for the paste content");
     }
 
     private static byte[] download(String url) throws Exception {
@@ -441,17 +584,6 @@ public final class KlipyGif {
             }
         } finally {
             connection.disconnect();
-        }
-    }
-
-    /** Reads a public field of a runtime object, or null when it has none. */
-    private static Object field(Object object, String name) {
-        if (object == null) return null;
-        try {
-            Field declared = object.getClass().getField(name);
-            return declared.get(object);
-        } catch (Throwable ignored) {
-            return null;
         }
     }
 
