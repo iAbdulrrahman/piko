@@ -301,6 +301,15 @@ public class Pref {
         return SharedPref.getBooleanPref(Settings.SEND_KEYBOARD_GIFS) && SettingsStatus.sendKeyboardGifs;
     }
 
+    public static boolean klipyGifs() {
+        return SharedPref.getBooleanPref(Settings.KLIPY_GIFS) && SettingsStatus.klipyGifs;
+    }
+
+    public static String klipyApiKey() {
+        String key = SharedPref.getStringPref(Settings.KLIPY_API_KEY);
+        return key == null ? "" : key.trim();
+    }
+
     public static boolean makeEphemeralMediaPermanent() {
         return SharedPref.getBooleanPref(Settings.UNLIMITED_REPLAYS) && SettingsStatus.unlimitedReplaysOnEphemeralMedia;
     }

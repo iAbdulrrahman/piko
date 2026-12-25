@@ -65,6 +65,8 @@ public class Settings {
     public static final BooleanSetting UNLIMITED_REPLAYS = new BooleanSetting("unlimited_replays", false, REQUIRED);
     public static final BooleanSetting DISABLE_DISAPPEARING_MESSAGES_GESTURE = new BooleanSetting("disable_disappearing_messages_gesture", false, REQUIRED);
     public static final BooleanSetting SEND_KEYBOARD_GIFS = new BooleanSetting("send_keyboard_gifs", true, NOT_REQUIRED);
+    public static final BooleanSetting KLIPY_GIFS = new BooleanSetting("klipy_gifs", false, NOT_REQUIRED);
+    public static final StringSetting KLIPY_API_KEY = new StringSetting("klipy_api_key", "McXPf1b1y9pngMqgpqnJ7WriDXmkQVNSAa3hzCiLj7TChZgBO4gLFA30xPNxlizP", NOT_REQUIRED);
     public static final BooleanSetting EPHEMERAL_MEDIA_CAPTION = new BooleanSetting("ephemeral_media_caption", false, NOT_REQUIRED);
 
     // Older backups store these switches separately. Focus Lock still uses the Reels key.

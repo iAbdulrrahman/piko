@@ -21,7 +21,8 @@ public final class DmScreen {
     public static boolean isAvailable() {
         return SettingsStatus.markChatAsRead || SettingsStatus.unlimitedReplaysOnEphemeralMedia
                 || SettingsStatus.saveDeletedMessages || SettingsStatus.inboxLock || SettingsStatus.hiddenChats
-                || SettingsStatus.disableDisappearingMessagesGesture || SettingsStatus.sendKeyboardGifs;
+                || SettingsStatus.disableDisappearingMessagesGesture || SettingsStatus.sendKeyboardGifs
+                || SettingsStatus.klipyGifs;
     }
 
     public static void build(PreferenceScreen screen, PreferenceHelper helper) {
@@ -39,6 +40,17 @@ public final class DmScreen {
                     str("piko_send_keyboard_gifs"),
                     str("piko_send_keyboard_gifs_desc"),
                     Settings.SEND_KEYBOARD_GIFS));
+        }
+
+        if (SettingsStatus.klipyGifs) {
+            screen.addPreference(helper.switchPreference(
+                    str("piko_klipy_gifs"),
+                    str("piko_klipy_gifs_desc"),
+                    Settings.KLIPY_GIFS));
+            screen.addPreference(helper.editTextPreference(
+                    str("piko_klipy_api_key"),
+                    str("piko_klipy_api_key_desc"),
+                    Settings.KLIPY_API_KEY));
         }
 
         if (SettingsStatus.unlimitedReplaysOnEphemeralMedia) {

@@ -98,6 +98,8 @@ public class SettingsStatus {
     }
     public static boolean sendKeyboardGifs = false;
     public static void sendKeyboardGifs() { sendKeyboardGifs = true; }
+    public static boolean klipyGifs = false;
+    public static void klipyGifs() { klipyGifs = true; }
 
     //Story section
     public static boolean customiseStoryTimestamp = false;
@@ -357,6 +359,7 @@ public class SettingsStatus {
         PATCH_STATUS_BY_TITLE.put(str("piko_unlimited_replays"), SettingsStatus.unlimitedReplaysOnEphemeralMedia);
         PATCH_STATUS_BY_TITLE.put(str("piko_disable_disappearing_messages_gesture"), SettingsStatus.disableDisappearingMessagesGesture);
         PATCH_STATUS_BY_TITLE.put(str("piko_send_keyboard_gifs"), SettingsStatus.sendKeyboardGifs);
+        PATCH_STATUS_BY_TITLE.put(str("piko_klipy_gifs"), SettingsStatus.klipyGifs);
 
         PATCH_STATUS_BY_TITLE.put(str("piko_customise_story_timestamp"), SettingsStatus.customiseStoryTimestamp);
         PATCH_STATUS_BY_TITLE.put(str("piko_disable_story_flipping"), SettingsStatus.disableStoryFlipping);
