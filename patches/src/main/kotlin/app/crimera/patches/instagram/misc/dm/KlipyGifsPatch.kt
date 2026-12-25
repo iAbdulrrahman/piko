@@ -92,15 +92,24 @@ private val TrayActionDispatcherFallback = Fingerprint(
     ),
 )
 
-/** The provider's response mapper: the response, the source enum, the query, and Giphy items. */
-private fun giphyResponseMapper(): MutableMethod {
-    val classDef = GiphyMetaProviderFingerprint.classDef
-    return classDef.methods.firstOrNull { method ->
-        method.implementation != null &&
+/**
+ * The provider's response mapper: the response, the source enum, the query, and Giphy items. It is
+ * declared by the provider or by a superclass of it; the signature found is then used to hook
+ * every provider that implements it.
+ */
+private fun giphyResponseMapper(): Method {
+    val providerType = GiphyMetaProviderFingerprint.classDef.type
+    var current: String? = providerType
+    repeat(6) {
+        val classDef = classDefOrNull(current ?: return@repeat) ?: return@repeat
+        classDef.methods.firstOrNull { method ->
             method.returnType == "Ljava/util/List;" &&
-            method.parameterTypes.size >= 3 &&
-            method.parameterTypes.last() == "Ljava/lang/String;"
-    } ?: throw PatchException("Expected a Giphy response mapper in ${classDef.type}")
+                method.parameterTypes.size >= 3 &&
+                method.parameterTypes.last() == "Ljava/lang/String;"
+        }?.let { return it }
+        current = classDef.superclass
+    }
+    throw PatchException("Expected a Giphy response mapper in $providerType")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -242,7 +251,9 @@ private fun hookGifProviders() {
     }
 
     if (hooked == 0) {
-        mapper.addInstructions(0, injection)
+        val mutable = mapper as? MutableMethod
+            ?: throw PatchException("No Giphy provider to hook")
+        mutable.addInstructions(0, injection)
     }
 }
 
