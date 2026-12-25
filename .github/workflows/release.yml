@@ -38,8 +38,5 @@ jobs:
         run: |
           asset="patches-3.13.0-klipy.${{ github.run_number }}.mpp"
           cp patches/build/libs/patches-3.13.0.mpp "$asset"
-          gh release create "$TAG" "$asset" \
-            --title "Piko 3.13.0 + Klipy GIF search (${{ github.run_number }})" \
-            --notes "Built from ${GITHUB_SHA} on branch main.
-
-Piko 3.13.0 with the **Klipy GIF search** patch for Instagram 458.0.0.58.163: search Klipy instead of Giphy in the DM GIF picker, and send picked GIFs through Instagram's animated upload path."
+          notes="Piko 3.13.0 with the Klipy GIF search patch for Instagram 458.0.0.58.163. Built from ${GITHUB_SHA}."
+          gh release create "$TAG" "$asset" --title "Piko 3.13.0 + Klipy GIF search (${{ github.run_number }})" --notes "$notes"
