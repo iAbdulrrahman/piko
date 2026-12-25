@@ -19,6 +19,13 @@ plugins {
 
 dependencyResolutionManagement {
     repositories {
+        // The two piko-org artifacts this fork builds against, vendored into the repository so a
+        // build needs no GitHub Packages credentials (the GitHub repositories below stay as a
+        // fallback for newer versions of the same libraries).
+        maven {
+            name = "VendoredPackages"
+            url = uri(rootDir.resolve("vendor-maven"))
+        }
         maven {
             name = "PikoGitHubPackages"
             url = uri("https://maven.pkg.github.com/piko-org/piko-patches-library")

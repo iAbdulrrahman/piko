@@ -1,0 +1,144 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "crimera",
+    "module": "morphe-bytecode",
+    "version": "0.1.5",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "app.morphe",
+          "module": "morphe-patcher",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "app.morphe",
+          "module": "morphe-patches-library",
+          "version": {
+            "requires": "2.2.0-dev.4"
+          }
+        },
+        {
+          "group": "com.github.MorpheApp.smali",
+          "module": "smali-dexlib2",
+          "version": {
+            "requires": "4220ae75f7"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "morphe-bytecode-0.1.5.jar",
+          "url": "morphe-bytecode-0.1.5.jar",
+          "size": 57414,
+          "sha512": "0f02234e5a66f9883af09bbfdc29bb4f006f56805373eb8ba32c2b0a14a1ec9f13241b1bc91e0d1a84973e5e541380f504959d2331a6246abe1a6772a424a4a7",
+          "sha256": "3e0467a50e94dc6d0b46ba2b1103e0458b31fd1d98d6a8a01a9fce9e07177a44",
+          "sha1": "6fd5a22ecf69de3bf84008141a7c43700ea67057",
+          "md5": "b773066bf9d125bb03ea2c9ed064914e"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "app.morphe",
+          "module": "morphe-patcher",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "app.morphe",
+          "module": "morphe-patches-library",
+          "version": {
+            "requires": "2.2.0-dev.4"
+          }
+        },
+        {
+          "group": "com.github.MorpheApp.smali",
+          "module": "smali-dexlib2",
+          "version": {
+            "requires": "4220ae75f7"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "morphe-bytecode-0.1.5.jar",
+          "url": "morphe-bytecode-0.1.5.jar",
+          "size": 57414,
+          "sha512": "0f02234e5a66f9883af09bbfdc29bb4f006f56805373eb8ba32c2b0a14a1ec9f13241b1bc91e0d1a84973e5e541380f504959d2331a6246abe1a6772a424a4a7",
+          "sha256": "3e0467a50e94dc6d0b46ba2b1103e0458b31fd1d98d6a8a01a9fce9e07177a44",
+          "sha1": "6fd5a22ecf69de3bf84008141a7c43700ea67057",
+          "md5": "b773066bf9d125bb03ea2c9ed064914e"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "morphe-bytecode-0.1.5-sources.jar",
+          "url": "morphe-bytecode-0.1.5-sources.jar",
+          "size": 26433,
+          "sha512": "ee592d58fbcbf50132f1418362c167056f65182b48df19510d0baa261db9b3dc47263f2723149e2b1fb25d379463f45a5e2700966360ce2e9bd49de4b30a05f8",
+          "sha256": "459e98c3d73ac9181a26f8be86c9660b151f248191f55ee5d158e4a18efd9ea2",
+          "sha1": "ba2d739c6dcaccdb10b45fca165d03398b1508be",
+          "md5": "f2ee05e44fca7f5d7ef5783911b8e049"
+        }
+      ]
+    }
+  ]
+}

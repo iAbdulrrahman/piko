@@ -1,0 +1,78 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.crimera",
+    "module": "piko-extension-library",
+    "version": "0.11.0-dev.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "piko-extension-library-0.11.0-dev.2.aar",
+          "url": "piko-extension-library-0.11.0-dev.2.aar",
+          "size": 281287,
+          "sha512": "cdd112e7c156628235ab0a5baca5ed4ec0ca5e68cb288ec7d2083efe26da1d15dfda30e1c31d8abf72e5e6fc8e5e09bbc9b78780e94ccf910f8e7bfb084c4e4e",
+          "sha256": "f889ebae42e7e543a24b9b87ad116668c0e2ab359847dbbf8ef2f6d022a72efa",
+          "sha1": "cd1e01c2184d88c260a836d298704323856e51d8",
+          "md5": "d9574d71a6b00c77f91dd9bbe1537235"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "piko-extension-library-0.11.0-dev.2.aar",
+          "url": "piko-extension-library-0.11.0-dev.2.aar",
+          "size": 281287,
+          "sha512": "cdd112e7c156628235ab0a5baca5ed4ec0ca5e68cb288ec7d2083efe26da1d15dfda30e1c31d8abf72e5e6fc8e5e09bbc9b78780e94ccf910f8e7bfb084c4e4e",
+          "sha256": "f889ebae42e7e543a24b9b87ad116668c0e2ab359847dbbf8ef2f6d022a72efa",
+          "sha1": "cd1e01c2184d88c260a836d298704323856e51d8",
+          "md5": "d9574d71a6b00c77f91dd9bbe1537235"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "piko-extension-library-0.11.0-dev.2-sources.jar",
+          "url": "piko-extension-library-0.11.0-dev.2-sources.jar",
+          "size": 135756,
+          "sha512": "ac4c843dea71396f2feafb91b6ee23df29f57a294da289e6023295de430c42c6339ffefbb6591efc9838da04b9ef388066165c4888751651f5b19b366caeebaf",
+          "sha256": "20369cfc8441bab4f32fa26b80b3f6d1561054d7d285098a362a6e60ff58b20f",
+          "sha1": "1d35812a85237aa8a6ca5bfbb0e535671f0f5c7e",
+          "md5": "062e46fbb11504aa61bf905cf24e9f1a"
+        }
+      ]
+    }
+  ]
+}

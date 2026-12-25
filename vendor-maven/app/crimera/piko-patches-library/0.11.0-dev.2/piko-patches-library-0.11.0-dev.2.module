@@ -1,0 +1,158 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.crimera",
+    "module": "piko-patches-library",
+    "version": "0.11.0-dev.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "app.morphe",
+          "module": "morphe-patcher",
+          "version": {
+            "requires": "2.4.0"
+          }
+        },
+        {
+          "group": "app.morphe",
+          "module": "morphe-patches-library",
+          "version": {
+            "requires": "2.2.0-dev.4"
+          }
+        },
+        {
+          "group": "com.github.MorpheApp.smali",
+          "module": "smali-dexlib2",
+          "version": {
+            "requires": "5eaff5a2c9"
+          }
+        },
+        {
+          "group": "crimera",
+          "module": "morphe-bytecode",
+          "version": {
+            "requires": "0.1.5"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "piko-patches-library-0.11.0-dev.2.jar",
+          "url": "piko-patches-library-0.11.0-dev.2.jar",
+          "size": 289724,
+          "sha512": "524784abd863b4f934cb8376586eeda4f2fc9b6230abca406ec2a5c6b4ee4226f5fe55d2caa689cc874fbdf6d797d62090981f027f5f2ea249823080fc743e40",
+          "sha256": "e2e56658d26be9f3944b4b7fceb1c3674a47e953d27d569decedc5107639a846",
+          "sha1": "88f1bd11cd59329c041a09fc1ad4f48e9f75b866",
+          "md5": "c12caf7998f1d239613d3f1b0314ba78"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "app.morphe",
+          "module": "morphe-patcher",
+          "version": {
+            "requires": "2.4.0"
+          }
+        },
+        {
+          "group": "app.morphe",
+          "module": "morphe-patches-library",
+          "version": {
+            "requires": "2.2.0-dev.4"
+          }
+        },
+        {
+          "group": "com.github.MorpheApp.smali",
+          "module": "smali-dexlib2",
+          "version": {
+            "requires": "5eaff5a2c9"
+          }
+        },
+        {
+          "group": "crimera",
+          "module": "morphe-bytecode",
+          "version": {
+            "requires": "0.1.5"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "piko-patches-library-0.11.0-dev.2.jar",
+          "url": "piko-patches-library-0.11.0-dev.2.jar",
+          "size": 289724,
+          "sha512": "524784abd863b4f934cb8376586eeda4f2fc9b6230abca406ec2a5c6b4ee4226f5fe55d2caa689cc874fbdf6d797d62090981f027f5f2ea249823080fc743e40",
+          "sha256": "e2e56658d26be9f3944b4b7fceb1c3674a47e953d27d569decedc5107639a846",
+          "sha1": "88f1bd11cd59329c041a09fc1ad4f48e9f75b866",
+          "md5": "c12caf7998f1d239613d3f1b0314ba78"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "piko-patches-library-0.11.0-dev.2-sources.jar",
+          "url": "piko-patches-library-0.11.0-dev.2-sources.jar",
+          "size": 66666,
+          "sha512": "c342c0076dd732ab856949972867c3617edc89c0fe06d46a8f96d58ba2bfa395d24365c6759f9cb4ae14a7ad3b53585bf2affbb7c83dd1b9792b1ed87d0d7115",
+          "sha256": "559ba3433c043a74c704b818e482082a0633ea1be444402897803aed165b4411",
+          "sha1": "265162ea036cc23dc5fa052e0608026186965426",
+          "md5": "e7435460d7ad85661019d01c8f6f3920"
+        }
+      ]
+    }
+  ]
+}

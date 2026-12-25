@@ -1,0 +1,143 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.morphe",
+    "module": "morphe-patches-library",
+    "version": "2.3.3",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "morphe-patches-library-2.3.3.jar",
+          "url": "morphe-patches-library-2.3.3.jar",
+          "size": 130532,
+          "sha512": "3d41ac4cbdbc075993fe07e7f19eaac4dfbf09fadbf62f53596b35fd8b66f067afbdeeaa0e1d18288bddfd46c0bcc39d3804eee1c8ebe1bfa5053f6da1cab596",
+          "sha256": "4c975a29549ea8cf1507a93e592fb118021dcfa9d5f0c400619cb2eef88df0ae",
+          "sha1": "e39cce9dbe306bf85473740c4a90dfee6b559e5c",
+          "md5": "dff8b56b7773f9b81f62e5926ac4065d"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.15.0"
+          }
+        },
+        {
+          "group": "app.morphe",
+          "module": "morphe-patcher",
+          "version": {
+            "requires": "2.8.2"
+          }
+        },
+        {
+          "group": "com.github.MorpheApp.smali",
+          "module": "smali",
+          "version": {
+            "requires": "a68ae1212f"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "morphe-patches-library-2.3.3.jar",
+          "url": "morphe-patches-library-2.3.3.jar",
+          "size": 130532,
+          "sha512": "3d41ac4cbdbc075993fe07e7f19eaac4dfbf09fadbf62f53596b35fd8b66f067afbdeeaa0e1d18288bddfd46c0bcc39d3804eee1c8ebe1bfa5053f6da1cab596",
+          "sha256": "4c975a29549ea8cf1507a93e592fb118021dcfa9d5f0c400619cb2eef88df0ae",
+          "sha1": "e39cce9dbe306bf85473740c4a90dfee6b559e5c",
+          "md5": "dff8b56b7773f9b81f62e5926ac4065d"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "morphe-patches-library-2.3.3-sources.jar",
+          "url": "morphe-patches-library-2.3.3-sources.jar",
+          "size": 38384,
+          "sha512": "d731c19891a0454fa67ccaf840ecc2f5926a6ebedb86ef8424b73d55f1bbcb6f87d89b8611be7c31f99999c1fae10fb74ca21268c8215441baea0bde63b94f5e",
+          "sha256": "be3203a467f37d1f32b6bff03cb191e48478ada0948ab5a31a4cb4d713346015",
+          "sha1": "e8edb4877c1fa9b16b8c477654a515325737b7d1",
+          "md5": "67ca38795d64ac1fff41d3d30e092ae1"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "morphe-patches-library-2.3.3-javadoc.jar",
+          "url": "morphe-patches-library-2.3.3-javadoc.jar",
+          "size": 261,
+          "sha512": "1487e5a20c9e4d74f298e07c42e96a61be11b7a768c3fbc199ee138cd68e1fc2267d1cfe3f11f288acc05df755315344d052cc5f6f751f126ab4fe1caa5125ea",
+          "sha256": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3",
+          "sha1": "2ad14aed781c4a73ed4dbb421966d408a0a06686",
+          "md5": "f43436d6bec321290f6af228ad602604"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.morphe",
+    "module": "morphe-extensions-library",
+    "version": "2.3.3",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "morphe-extensions-library-2.3.3.aar",
+          "url": "morphe-extensions-library-2.3.3.aar",
+          "size": 88184,
+          "sha512": "ffeffa58cae9e06c12d8882bfcf0cb8d659b5c975f17462da17dc1b001f2b0c36a066c7d405a0cc0ee2d2395d46e4de26f15dd377f8385965e1e2f404daeb460",
+          "sha256": "2f39a5ed102c6345731d2eb36c6c52a5e8f32ccd180f24f1ea938587b0d3e4d1",
+          "sha1": "ee9fb54be85f4ab10e3f96d0fc1e764eeb958025",
+          "md5": "af27cbef5ace121fadb4558f311b2504"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "morphe-extensions-library-2.3.3.aar",
+          "url": "morphe-extensions-library-2.3.3.aar",
+          "size": 88184,
+          "sha512": "ffeffa58cae9e06c12d8882bfcf0cb8d659b5c975f17462da17dc1b001f2b0c36a066c7d405a0cc0ee2d2395d46e4de26f15dd377f8385965e1e2f404daeb460",
+          "sha256": "2f39a5ed102c6345731d2eb36c6c52a5e8f32ccd180f24f1ea938587b0d3e4d1",
+          "sha1": "ee9fb54be85f4ab10e3f96d0fc1e764eeb958025",
+          "md5": "af27cbef5ace121fadb4558f311b2504"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "morphe-extensions-library-2.3.3-sources.jar",
+          "url": "morphe-extensions-library-2.3.3-sources.jar",
+          "size": 49739,
+          "sha512": "4e60dca5fcb2bc54513cb907b3ce2ad75c6f838b32a531a1d6d7fa7852ff7d2506fe1e2cd311348a38530221781465cd7f344cd8b91f87773aebff2878b63c1c",
+          "sha256": "4d4fe0e1504ec4d8e8ae555af52e9a0898323b24cdea6e894279daa3d3ef302c",
+          "sha1": "4eeedec51c18612f75474e5ec0c9ffa16668379c",
+          "md5": "685c88025a5f849466571060bc7d6731"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseJavaDocPublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "morphe-extensions-library-2.3.3-javadoc.jar",
+          "url": "morphe-extensions-library-2.3.3-javadoc.jar",
+          "size": 447864,
+          "sha512": "e949e94fadf1e83d7049d80b92a47f59b9c6e1ace7fc86734f0c7d7dadbcd2177617f4c19bf3672379ea83fda0960fa2031a0a5e97f2042e8d5a62c02bda8d1f",
+          "sha256": "fda06b3567fd501de82e3eb0924f02fd13cc19f765e22486c37473ecbf631f36",
+          "sha1": "ca43e63957bafd01f9ef33b9ea7d061a9ad03742",
+          "md5": "a7ebcbd7e9b736147285a4e29a533879"
+        }
+      ]
+    }
+  ]
+}
